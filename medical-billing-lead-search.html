@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Billing Lead Search Engine</title>
+    <style>
+        /* CSS Custom Properties */
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-hover: #1d4ed8;
+            --color-primary-light: #dbeafe;
+            --color-secondary: #64748b;
+            --color-success: #059669;
+            --color-warning: #d97706;
+            --color-danger: #dc2626;
+            --color-bg: #f8fafc;
+            --color-surface: #ffffff;
+            --color-border: #e2e8f0;
+            --color-text: #1e293b;
+            --color-text-muted: #64748b;
+            --color-text-light: #94a3b8;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition-fast: 150ms ease;
+            --transition-normal: 250ms ease;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+        }
+
+        /* Reset & Base */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-text);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: var(--color-text-muted);
+            font-size: 1rem;
+        }
+
+        /* Form Sections */
+        .form-section {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .form-section:hover {
+            box-shadow: var(--shadow-md);
+            border-color: #cbd5e1;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-text-muted);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 4px;
+            background: var(--color-primary);
+            border-radius: 50%;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-text);
+            margin-bottom: 0.375rem;
+        }
+
+        .form-label .required {
+            color: var(--color-danger);
+            margin-left: 0.25rem;
+        }
+
+        /* Select & Input Styles */
+        .form-select,
+        .form-input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.9375rem;
+            font-family: inherit;
+            color: var(--color-text);
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 16px;
+            padding-right: 2.5rem;
+        }
+
+        .form-select:focus,
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        .form-select:hover:not(:disabled),
+        .form-input:hover:not(:disabled) {
+            border-color: #cbd5e1;
+        }
+
+        .form-select:disabled,
+        .form-input:disabled {
+            background-color: #f1f5f9;
+            color: var(--color-text-light);
+            cursor: not-allowed;
+        }
+
+        .form-select[multiple] {
+            min-height: 100px;
+            background-image: none;
+            padding-right: 0.875rem;
+        }
+
+        /* Checkbox Group */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            transition: background-color var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .checkbox-item:hover {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .checkbox-input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--color-primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .checkbox-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--color-text);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Lead Intent Select - wider for boolean strings */
+        .lead-intent-select {
+            min-width: 400px;
+        }
+
+        /* Grid Layout for State/City */
+        .location-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .location-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Query Preview */
+        .query-preview {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.875rem;
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            line-height: 1.6;
+            color: var(--color-text);
+            background-color: #0f172a;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            resize: vertical;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .query-preview:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        .query-preview::placeholder {
+            color: #475569;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+        }
+
+        .btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-bg);
+            border-color: #cbd5e1;
+        }
+
+        .btn-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        /* Helper Text */
+        .helper-text {
+            font-size: 0.75rem;
+            color: var(--color-text-light);
+            margin-top: 0.375rem;
+        }
+
+        /* History Chips */
+        .history-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            background-color: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            color: var(--color-text);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 300px;
+        }
+
+        .history-chip:hover {
+            background-color: var(--color-primary-light);
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        .history-chip:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--color-primary-light);
+        }
+
+        .history-chip-close {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            color: var(--color-text-light);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            flex-shrink: 0;
+            transition: all var(--transition-fast);
+        }
+
+        .history-chip-close:hover {
+            background-color: var(--color-danger);
+            color: white;
+        }
+
+        .history-chip-close:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--color-danger);
+        }
+
+        .history-chip-close svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* Row layout for form groups */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-section {
+            animation: fadeIn var(--transition-normal) ease-out backwards;
+        }
+
+        .form-section:nth-child(1) { animation-delay: 0ms; }
+        .form-section:nth-child(2) { animation-delay: 50ms; }
+        .form-section:nth-child(3) { animation-delay: 100ms; }
+        .form-section:nth-child(4) { animation-delay: 150ms; }
+        .form-section:nth-child(5) { animation-delay: 200ms; }
+        .form-section:nth-child(6) { animation-delay: 250ms; }
+        .form-section:nth-child(7) { animation-delay: 300ms; }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1>Medical Billing Lead Search Engine</h1>
+            <p>Build precise Google search queries to find qualified medical billing leads</p>
+        </header>
+
+        <main>
+            <!-- Specialty Dropdown -->
+            <section class="form-section">
+                <h2 class="section-title">Specialty</h2>
+                <div class="form-group">
+                    <label for="specialty" class="form-label">Medical Specialty</label>
+                    <select id="specialty" class="form-select" name="specialty">
+                        <option value="">Select a specialty…</option>
+                        <option value="Chiropractic">Chiropractic</option>
+                        <option value="Physical Therapy">Physical Therapy</option>
+                        <option value="Orthopedic">Orthopedic</option>
+                        <option value="Pain Management">Pain Management</option>
+                        <option value="Mental Health">Mental Health</option>
+                        <option value="Urgent Care">Urgent Care</option>
+                        <option value="Dental">Dental</option>
+                        <option value="General Practice">General Practice</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Lead Intent Dropdown -->
+            <section class="form-section">
+                <h2 class="section-title">Lead Intent</h2>
+                <div class="form-group">
+                    <label for="lead-intent" class="form-label">Search Intent <span class="required">*</span></label>
+                    <select id="lead-intent" class="form-select lead-intent-select" name="leadIntent">
+                        <option value="">Select an intent…</option>
+                        <option value='("grand opening" OR "now accepting new patients" OR "newly opened")' selected>
+                            New Practice — "grand opening" OR "now accepting new patients" OR "newly opened"
+                        </option>
+                        <option value='("out of network" OR "superbill")'>
+                            Out-of-Network — "out of network" OR "superbill"
+                        </option>
+                        <option value='("insurance verification" OR "billing department")'>
+                            Billing/Credentialing — "insurance verification" OR "billing department"
+                        </option>
+                        <option value='("medical biller" OR "billing specialist")'>
+                            Hiring Billers — "medical biller" OR "billing specialist"
+                        </option>
+                    </select>
+                    <p class="helper-text">Pre-built Boolean search strings. Select one to populate the query preview.</p>
+                </div>
+            </section>
+
+            <!-- Custom Keywords -->
+            <section class="form-section">
+                <h2 class="section-title">Custom Keywords</h2>
+                <div class="form-group">
+                    <label for="custom-keywords" class="form-label">Additional Keywords</label>
+                    <input
+                        type="text"
+                        id="custom-keywords"
+                        class="form-input"
+                        name="customKeywords"
+                        placeholder="e.g., \"revenue cycle\" OR \"claims denial\" OR \"AR management\""
+                        autocomplete="off"
+                    >
+                    <p class="helper-text">Add custom search terms. Use OR/AND/parentheses for Boolean logic.</p>
+                </div>
+            </section>
+
+            <!-- Claim Type Checkboxes -->
+            <section class="form-section">
+                <h2 class="section-title">Claim Types</h2>
+                <div class="form-group">
+                    <fieldset>
+                        <legend class="form-label">Select applicable claim types</legend>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" name="claimType" value="Commercial/HMO/PPO" id="claim-commercial">
+                                <span class="checkbox-label">Commercial / HMO / PPO</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" name="claimType" value="Workers' Compensation" id="claim-workerscomp">
+                                <span class="checkbox-label">Workers' Compensation</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" name="claimType" value="Personal Injury/Auto Accident" id="claim-pi">
+                                <span class="checkbox-label">Personal Injury / Auto Accident</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" name="claimType" value="Medicare/Medicaid" id="claim-medicare">
+                                <span class="checkbox-label">Medicare / Medicaid</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+            </section>
+
+            <!-- Location: State & City -->
+            <section class="form-section">
+                <h2 class="section-title">Location</h2>
+                <div class="form-row location-grid">
+                    <div class="form-group">
+                        <label for="state" class="form-label">State</label>
+                        <select id="state" class="form-select" name="state">
+                            <option value="">Select state…</option>
+                            <option value="AL">Alabama</option>
+                            <option value="AK">Alaska</option>
+                            <option value="AZ">Arizona</option>
+                            <option value="AR">Arkansas</option>
+                            <option value="CA">California</option>
+                            <option value="CO">Colorado</option>
+                            <option value="CT">Connecticut</option>
+                            <option value="DE">Delaware</option>
+                            <option value="FL">Florida</option>
+                            <option value="GA">Georgia</option>
+                            <option value="HI">Hawaii</option>
+                            <option value="ID">Idaho</option>
+                            <option value="IL">Illinois</option>
+                            <option value="IN">Indiana</option>
+                            <option value="IA">Iowa</option>
+                            <option value="KS">Kansas</option>
+                            <option value="KY">Kentucky</option>
+                            <option value="LA">Louisiana</option>
+                            <option value="ME">Maine</option>
+                            <option value="MD">Maryland</option>
+                            <option value="MA">Massachusetts</option>
+                            <option value="MI">Michigan</option>
+                            <option value="MN">Minnesota</option>
+                            <option value="MS">Mississippi</option>
+                            <option value="MO">Missouri</option>
+                            <option value="MT">Montana</option>
+                            <option value="NE">Nebraska</option>
+                            <option value="NV">Nevada</option>
+                            <option value="NH">New Hampshire</option>
+                            <option value="NJ">New Jersey</option>
+                            <option value="NM">New Mexico</option>
+                            <option value="NY">New York</option>
+                            <option value="NC">North Carolina</option>
+                            <option value="ND">North Dakota</option>
+                            <option value="OH">Ohio</option>
+                            <option value="OK">Oklahoma</option>
+                            <option value="OR">Oregon</option>
+                            <option value="PA">Pennsylvania</option>
+                            <option value="RI">Rhode Island</option>
+                            <option value="SC">South Carolina</option>
+                            <option value="SD">South Dakota</option>
+                            <option value="TN">Tennessee</option>
+                            <option value="TX">Texas</option>
+                            <option value="UT">Utah</option>
+                            <option value="VT">Vermont</option>
+                            <option value="VA">Virginia</option>
+                            <option value="WA">Washington</option>
+                            <option value="WV">West Virginia</option>
+                            <option value="WI">Wisconsin</option>
+                            <option value="WY">Wyoming</option>
+                            <option value="DC">District of Columbia</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="city" class="form-label">City</label>
+                        <select id="city" class="form-select" name="city" disabled>
+                            <option value="">Select state first…</option>
+                        </select>
+                        <p class="helper-text">Cities populate after selecting a state.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filter Checkboxes -->
+            <section class="form-section">
+                <h2 class="section-title">Filters</h2>
+                <div class="form-group">
+                    <fieldset>
+                        <legend class="form-label">Exclude from results</legend>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" name="filter" value="excludeJobBoards" id="filter-jobboards">
+                                <span class="checkbox-label">Exclude Job Boards (Indeed, LinkedIn, Glassdoor, ZipRecruiter)</span>
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" class="checkbox-input" name="filter" value="excludeDirectories" id="filter-directories">
+                                <span class="checkbox-label">Exclude Directories (Yelp, Zocdoc, Healthgrades, Vitals)</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+            </section>
+
+            <!-- Live Query Preview -->
+            <section class="form-section">
+                <h2 class="section-title">Query Preview</h2>
+                <div class="form-group">
+                    <label for="query-preview" class="form-label">Generated Google Search Query <span class="required">*</span></label>
+                    <textarea
+                        id="query-preview"
+                        class="query-preview"
+                        name="queryPreview"
+                        placeholder="Select options above to generate a search query…"
+                        spellcheck="false"
+                    ></textarea>
+                    <p class="helper-text">Edit manually if needed. Click 'Search Google' to open in new tab.</p>
+                </div>
+            </section>
+
+            <!-- Actions -->
+            <div class="actions">
+                <button type="button" id="btn-search" class="btn btn-primary">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    Search Google (Web Only)
+                </button>
+                <button type="button" id="btn-copy" class="btn btn-secondary">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copy Query
+                </button>
+                <button type="button" id="btn-clear" class="btn btn-secondary">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Clear Form
+                </button>
+            </div>
+        </main>
+
+        <!-- Search History -->
+        <section class="form-section" id="history-section" style="display: none;">
+            <h2 class="section-title">Search History</h2>
+            <div class="form-group">
+                <div id="history-chips" class="history-chips" style="display: flex; flex-wrap: wrap; gap: 0.5rem;"></div>
+                <p class="helper-text" style="margin-top: 0.75rem;">Click a chip to reload that search. History is saved locally in your browser.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // ============================================
+        // US States & Cities Data (Top 20-30 major/mid-sized cities per state)
+        // ============================================
+        const US_CITIES_BY_STATE = {
+            "AL": ["All Cities", "Birmingham", "Montgomery", "Mobile", "Huntsville", "Tuscaloosa", "Hoover", "Dothan", "Auburn", "Decatur", "Madison", "Florence", "Gadsden", "Vestavia Hills", "Prattville", "Phenix City", "Alabaster", "Bessemer", "Enterprise", "Opelika", "Homewood", "Northport", "Anniston", "Prichard", "Albertville", "Daphne", "Helena", "Pelham", "Oxford", "Alexander City"],
+            "AK": ["All Cities", "Anchorage", "Fairbanks", "Juneau", "Badger", "Knik-Fairview", "College", "Wasilla", "Tanaina", "Meadow Lakes", "Ketchikan", "Kenai", "Kodiak", "Bethel", "Palmer", "Homer", "Sitka", "Soldotna", "Seward", "Valdez", "Wrangell", "Petersburg", "Cordova", "Kotzebue", "Nome", "Barrow", "Dillingham", "Unalaska", "Haines", "Skagway"],
+            "AZ": ["All Cities", "Phoenix", "Tucson", "Mesa", "Chandler", "Scottsdale", "Glendale", "Gilbert", "Tempe", "Peoria", "Surprise", "Yuma", "Avondale", "Goodyear", "Flagstaff", "Buckeye", "Lake Havasu City", "Casa Grande", "Sierra Vista", "Maricopa", "Oro Valley", "Prescott", "Bullhead City", "Marana", "Prescott Valley", "Apache Junction", "Queen Creek", "Fountain Hills", "San Luis", "Sahuarita"],
+            "AR": ["All Cities", "Little Rock", "Fort Smith", "Fayetteville", "Springdale", "Jonesboro", "Rogers", "North Little Rock", "Conway", "Bentonville", "Pine Bluff", "Hot Springs", "Benton", "Sherwood", "Russellville", "Texarkana", "Cabot", "Paragould", "West Memphis", "Searcy", "Van Buren", "El Dorado", "Blytheville", "Harrison", "Magnolia", "Batesville", "Forrest City", "Arkadelphia", "Camden", "Mountain Home"],
+            "CA": ["All Cities", "Los Angeles", "San Diego", "San Jose", "San Francisco", "Fresno", "Sacramento", "Long Beach", "Oakland", "Bakersfield", "Anaheim", "Stockton", "Riverside", "Irvine", "Santa Ana", "Chula Vista", "Fremont", "San Bernardino", "Modesto", "Fontana", "Oxnard", "Moreno Valley", "Huntington Beach", "Glendale", "Santa Clarita", "Garden Grove", "Oceanside", "Rancho Cucamonga", "Ontario", "Elk Grove"],
+            "CO": ["All Cities", "Denver", "Colorado Springs", "Aurora", "Fort Collins", "Lakewood", "Thornton", "Arvada", "Westminster", "Pueblo", "Centennial", "Boulder", "Greeley", "Longmont", "Loveland", "Broomfield", "Grand Junction", "Commerce City", "Parker", "Littleton", "Northglenn", "Brighton", "Englewood", "Castle Rock", "Windsor", "Louisville", "Erie", "Golden", "Superior", "Firestone"],
+            "CT": ["All Cities", "Bridgeport", "New Haven", "Stamford", "Hartford", "Waterbury", "Norwalk", "Danbury", "New Britain", "Meriden", "Bristol", "West Haven", "Milford", "Stratford", "East Hartford", "Middlebury", "Wallingford", "Shelton", "Torrington", "Norwich", "Trumbull", "Manchester", "Enfield", "East Haven", "Wethersfield", "Southington", "Groton", "Berlin", "Naugatuck", "Middletown"],
+            "DE": ["All Cities", "Wilmington", "Dover", "Newark", "Middletown", "Smyrna", "Milford", "Seaford", "Georgetown", "Elsmere", "New Castle", "Millsboro", "Selbyville", "Bridgeville", "Laurel", "Harrington", "Camden", "Wyoming", "Felton", "Frederica", "Houston", "Leipsic", "Little Creek", "Magnolia", "Odessa", "Townsend", "Viola", "Woodside", "Kent County", "Sussex County"],
+            "DC": ["All Cities", "Washington", "Capitol Hill", "Georgetown", "Dupont Circle", "Adams Morgan", "Columbia Heights", "Shaw", "U Street", "NoMa", "Navy Yard", "Southwest Waterfront", "Petworth", "Brightwood", "Takoma", "Brookland", "Edgewood", "Brentwood", "Ivy City", "Trinidad", "Kingman Park", "Hill East", "Rosedale", "Fort Lincoln", "Gateway", "Buzzard Point", "The Wharf", "Anacostia", "Congress Heights", "Bellevue"],
+            "FL": ["All Cities", "Jacksonville", "Miami", "Tampa", "Orlando", "St. Petersburg", "Hialeah", "Tallahassee", "Fort Lauderdale", "Port St. Lucie", "Cape Coral", "Pembroke Pines", "Hollywood", "Miramar", "Gainesville", "Coral Springs", "Miami Gardens", "Clearwater", "Palm Bay", "West Palm Beach", "Pompano Beach", "Lakeland", "Davie", "Miami Beach", "Sunrise", "Plantation", "Boca Raton", "Deltona", "Largo", "Deerfield Beach"],
+            "GA": ["All Cities", "Atlanta", "Augusta", "Columbus", "Macon", "Savannah", "Athens", "Sandy Springs", "Roswell", "Johns Creek", "Warner Robins", "Albany", "Marietta", "Valdosta", "Smyrna", "Dunwoody", "Peachtree Corners", "Rome", "East Point", "Hinesville", "Gainesville", "Douglasville", "Kennesaw", "Newnan", "Milton", "Peachtree City", "Woodstock", "Acworth", "Canton", "Cartersville"],
+            "HI": ["All Cities", "Honolulu", "East Honolulu", "Pearl City", "Hilo", "Kailua", "Waipahu", "Kaneohe", "Mililani Town", "Kahului", "Ewa Gentry", "Ewa Beach", "Royal Kunia", "Halawa", "Waimalu", "Waipio", "Makakilo", "Kapolei", "Makaha", "Nanakuli", "Schofield Barracks", "Wahiawa", "Laie", "Haleiwa", "Waialua", "Kaaawa", "Punaluu", "Hauula", "Kahuku", "Sunset Beach"],
+            "ID": ["All Cities", "Boise", "Meridian", "Nampa", "Idaho Falls", "Pocatello", "Caldwell", "Coeur d'Alene", "Twin Falls", "Lewiston", "Post Falls", "Rexburg", "Eagle", "Kuna", "Ammon", "Chubbuck", "Hayden", "Mountain Home", "Blackfoot", "Garden City", "Jerome", "Burley", "Moscow", "Star", "Middleton", "Emmett", "Weiser", "Payette", "Fruitland", "Sandpoint"],
+            "IL": ["All Cities", "Chicago", "Aurora", "Joliet", "Naperville", "Rockford", "Springfield", "Elgin", "Peoria", "Waukegan", "Champaign", "Cicero", "Bloomington", "Arlington Heights", "Evanston", "Decatur", "Schaumburg", "Bolingbrook", "Palatine", "Skokie", "Des Plaines", "Orland Park", "Tinley Park", "Oak Lawn", "Berwyn", "Mount Prospect", "Wheaton", "Normal", "Hoffman Estates", "Downers Grove"],
+            "IN": ["All Cities", "Indianapolis", "Fort Wayne", "Evansville", "South Bend", "Carmel", "Fishers", "Bloomington", "Hammond", "Gary", "Lafayette", "Muncie", "Noblesville", "Greenwood", "Kokomo", "Terre Haute", "Anderson", "Elkhart", "Mishawaka", "Lawrence", "Jeffersonville", "Columbus", "Portage", "New Albany", "Plainfield", "Brownsburg", "Zionsville", "Westfield", "Avon", "Granger", "Schererville"],
+            "IA": ["All Cities", "Des Moines", "Cedar Rapids", "Davenport", "Sioux City", "Iowa City", "West Des Moines", "Ankeny", "Waterloo", "Ames", "Council Bluffs", "Dubuque", "Urbandale", "Marion", "Cedar Falls", "Bettendorf", "Mason City", "Ottumwa", "Fort Dodge", "Marshalltown", "Muscatine", "Burlington", "Newton", "Indianola", "Clinton", "Spencer", "Le Mars", "Pella", "Grinnell", "Waverly"],
+            "KS": ["All Cities", "Wichita", "Overland Park", "Kansas City", "Olathe", "Topeka", "Lawrence", "Shawnee", "Lenexa", "Manhattan", "Salina", "Hutchinson", "Leavenworth", "Leawood", "Dodge City", "Garden City", "Emporia", "Derby", "Prairie Village", "Liberal", "Hays", "Pittsburg", "Great Bend", "Andover", "Newton", "McPherson", "El Dorado", "Winfield", "Arkansas City", "Atchison", "Ottawa"],
+            "KY": ["All Cities", "Louisville", "Lexington", "Bowling Green", "Owensboro", "Covington", "Richmond", "Georgetown", "Florence", "Hopkinsville", "Nicholasville", "Elizabethtown", "Jeffersontown", "Paducah", "Radcliff", "Ashland", "Independence", "Frankfort", "Erlanger", "Madisonville", "Winchester", "Danville", "Murray", "Newport", "Fort Thomas", "Shively", "Shepherdsville", "Somerset", "Glasgow", "Bardstown", "Mayfield"],
+            "LA": ["All Cities", "New Orleans", "Baton Rouge", "Shreveport", "Lafayette", "Lake Charles", "Kenner", "Bossier City", "Monroe", "Alexandria", "Houma", "Marrero", "Slidell", "Metairie", "Terrytown", "Harvey", "Chalmette", "Central", "Ruston", "Sulphur", "Gretna", "Natchitoches", "Mandeville", "Thibodaux", "Opelousas", "Morgan City", "Bogalusa", "DeRidder", "St. Martinville", "Crowley", "Abbeville"],
+            "ME": ["All Cities", "Portland", "Lewiston", "Bangor", "South Portland", "Auburn", "Biddeford", "Sanford", "Saco", "Westbrook", "Augusta", "Scarborough", "Brunswick", "Waterville", "Brewer", "Old Town", "Ellsworth", "Rockland", "Belfast", "Gardiner", "Calais", "Presque Isle", "Caribou", "Houlton", "Rumford", "Farmington", "Skowhegan", "Oxford", "Norway", "Paris", "Dexter"],
+            "MD": ["All Cities", "Baltimore", "Columbia", "Germantown", "Silver Spring", "Waldorf", "Frederick", "Ellicott City", "Glen Burnie", "Rockville", "Bethesda", "Bowie", "Towson", "Aspen Hill", "Wheaton", "Severn", "Odenton", "Dundalk", "Catonsville", "Essex", "Parkville", "Perry Hall", "Reisterstown", "Lochearn", "Milford Mill", "Owings Mills", "Pikesville", "Randallstown", "Cockeysville", "Timonium", "Lutherville"],
+            "MA": ["All Cities", "Boston", "Worcester", "Springfield", "Cambridge", "Lowell", "Brockton", "Quincy", "Lynn", "New Bedford", "Fall River", "Newton", "Lawrence", "Somerville", "Waltham", "Haverhill", "Malden", "Medford", "Taunton", "Pittsfield", "Barnstable", "Peabody", "Chicopee", "Holyoke", "Leominster", "Fitchburg", "Marlborough", "Salem", "Beverly", "Braintree", "Chelsea"],
+            "MI": ["All Cities", "Detroit", "Grand Rapids", "Warren", "Sterling Heights", "Ann Arbor", "Lansing", "Flint", "Dearborn", "Livonia", "Westland", "Troy", "Farmington Hills", "Kalamazoo", "Wyoming", "Southfield", "Rochester Hills", "Taylor", "Pontiac", "St. Clair Shores", "Royal Oak", "Novi", "Dearborn Heights", "Battle Creek", "Saginaw", "Kentwood", "East Lansing", "Roseville", "Midland", "Holland", "Muskegon"],
+            "MN": ["All Cities", "Minneapolis", "St. Paul", "Rochester", "Duluth", "Bloomington", "Brooklyn Park", "Plymouth", "Maple Grove", "Woodbury", "St. Cloud", "Eagan", "Lakeville", "Burnsville", "Minnetonka", "Edina", "Eden Prairie", "Coon Rapids", "Blaine", "Apple Valley", "Moorhead", "Shakopee", "Richfield", "Mankato", "Maplewood", "Cottage Grove", "Inver Grove Heights", "Andover", "Savage", "Oakdale", "Hopkins"],
+            "MS": ["All Cities", "Jackson", "Gulfport", "Southaven", "Biloxi", "Hattiesburg", "Olive Branch", "Tupelo", "Meridian", "Greenville", "Horn Lake", "Clinton", "Pearl", "Madison", "Ridgeland", "Starkville", "Oxford", "Laurel", "Hernando", "Columbus", "Brandon", "Vicksburg", "Pascagoula", "Natchez", "Clarksdale", "Greenwood", "Cleveland", "Corinth", "Grenada", "Indianola", "Yazoo City"],
+            "MO": ["All Cities", "Kansas City", "St. Louis", "Springfield", "Columbia", "Independence", "Lee's Summit", "O'Fallon", "St. Joseph", "St. Charles", "Blue Springs", "St. Peters", "Florissant", "Joplin", "Chesterfield", "Jefferson City", "Cape Girardeau", "Wildwood", "University City", "Ballwin", "Raytown", "Liberty", "Wentzville", "Kirkwood", "Hazelwood", "Grandview", "Belton", "Webster Groves", "Sedalia", "Ferguson", "Maryland Heights"],
+            "MT": ["All Cities", "Billings", "Missoula", "Great Falls", "Bozeman", "Butte", "Helena", "Kalispell", "Havre", "Anaconda", "Miles City", "Belgrade", "Livingston", "Laurel", "Whitefish", "Lewistown", "Sidney", "Glendive", "Polson", "Columbia Falls", "Hamilton", "Deer Lodge", "Shelby", "Glasgow", "Baker", "Wolf Point", "Conrad", "Cut Bank", "Eureka", "Libby", "Plains"],
+            "NE": ["All Cities", "Omaha", "Lincoln", "Bellevue", "Grand Island", "Kearney", "Fremont", "Hastings", "Norfolk", "North Platte", "Columbus", "Papillion", "La Vista", "Scottsbluff", "South Sioux City", "Beatrice", "Lexington", "Alliance", "Gering", "Blair", "York", "McCook", "Nebraska City", "Seward", "Crete", "Chadron", "Wayne", "Holdrege", "Broken Bow", "O'Neill", "Ainsworth"],
+            "NV": ["All Cities", "Las Vegas", "Henderson", "Reno", "North Las Vegas", "Sparks", "Carson City", "Fernley", "Elko", "Mesquite", "Boulder City", "Fallon", "Winnemucca", "West Wendover", "Ely", "Yerington", "Lovelock", "Wells", "Crescent Valley", "Battle Mountain", "Tonopah", "Hawthorne", "Pioche", "Caliente", "Lund", "Baker", "Dyer", "Goldfield", "Silver Peak", "Lida", "Gold Point"],
+            "NH": ["All Cities", "Manchester", "Nashua", "Concord", "Derry", "Dover", "Rochester", "Salem", "Merrimack", "Hudson", "Londonderry", "Keene", "Bedford", "Portsmouth", "Goffstown", "Laconia", "Hampton", "Milford", "Durham", "Exeter", "Windham", "Hooksett", "Pelham", "Lebanon", "Somersworth", "Franklin", "Raymond", "Newmarket", "Barrington", "Henniker", "Hopkinton"],
+            "NJ": ["All Cities", "Newark", "Jersey City", "Paterson", "Elizabeth", "Trenton", "Clifton", "Camden", "Passaic", "Union City", "Bayonne", "East Orange", "Vineland", "New Brunswick", "Hoboken", "Perth Amboy", "Plainfield", "West New York", "Kearny", "Linden", "Hackensack", "Atlantic City", "Mount Vernon", "Teaneck", "Fort Lee", "Englewood", "Garfield", "Rahway", "Bergenfield", "Summit", "Edison"],
+            "NM": ["All Cities", "Albuquerque", "Las Cruces", "Rio Rancho", "Santa Fe", "Roswell", "Farmington", "Clovis", "Hobbs", "Alamogordo", "Carlsbad", "Gallup", "Los Lunas", "Deming", "Sunland Park", "Portales", "Los Alamos", "Artesia", "Silver City", "Edgewood", "Socorro", "Truth or Consequences", "Ruidoso", "Taos", "Las Vegas", "Raton", "Belen", "Espanola", "Grants", "Moriarty", "Tucumcari"],
+            "NY": ["All Cities", "New York City", "Buffalo", "Rochester", "Yonkers", "Syracuse", "Albany", "New Rochelle", "Mount Vernon", "Schenectady", "Utica", "White Plains", "Troy", "Niagara Falls", "Binghamton", "Rome", "Long Beach", "Poughkeepsie", "North Tonawanda", "Jamestown", "Ithaca", "Kingston", "Middletown", "Newburgh", "Saratoga Springs", "Elmira", "Auburn", "Batavia", "Glens Falls", "Plattsburgh", "Oneonta"],
+            "NC": ["All Cities", "Charlotte", "Raleigh", "Greensboro", "Durham", "Winston-Salem", "Fayetteville", "Cary", "Wilmington", "High Point", "Greenville", "Asheville", "Concord", "Gastonia", "Jacksonville", "Chapel Hill", "Rocky Mount", "Burlington", "Huntersville", "Wilson", "Kannapolis", "Apex", "Hickory", "Mooresville", "Wake Forest", "Indian Trail", "Fuquay-Varina", "Monroe", "Goldboro", "New Bern", "Clayton"],
+            "ND": ["All Cities", "Fargo", "Bismarck", "Grand Forks", "Minot", "West Fargo", "Williston", "Dickinson", "Mandan", "Jamestown", "Wahpeton", "Devils Lake", "Valley City", "Grafton", "Beulah", "Rugby", "Stanley", "New Town", "Bottineau", "Carrington", "Hettinger", "Linton", "McClusky", "Mohall", "Napoleon", "Townor", "Crosby", "Ashley", "Wishek", "Kulm", "Ellendale"],
+            "OH": ["All Cities", "Columbus", "Cleveland", "Cincinnati", "Toledo", "Akron", "Dayton", "Parma", "Canton", "Youngstown", "Lorain", "Hamilton", "Springfield", "Kettering", "Elyria", "Lakewood", "Cuyahoga Falls", "Dublin", "Middletown", "Mentor", "Beavercreek", "Strongsville", "North Olmsted", "Brunswick", "Fairfield", "Findlay", "Warren", "Lancaster", "Huber Heights", "Marion", "Westerville"],
+            "OK": ["All Cities", "Oklahoma City", "Tulsa", "Norman", "Broken Arrow", "Lawton", "Edmond", "Moore", "Midwest City", "Enid", "Stillwater", "Muskogee", "Bartlesville", "Owasso", "Shawnee", "Ponca City", "Ardmore", "Yukon", "Duncan", "Bixby", "Sand Springs", "Bethany", "Claremore", "Sapulpa", "Jenks", "El Reno", "Mustang", "Choctaw", "Coweta", "Guthrie", "Guymon"],
+            "OR": ["All Cities", "Portland", "Eugene", "Salem", "Gresham", "Hillsboro", "Beaverton", "Bend", "Medford", "Springfield", "Corvallis", "Albany", "Tigard", "Lake Oswego", "Keizer", "Grants Pass", "Oregon City", "McMinnville", "Redmond", "Tualatin", "West Linn", "Woodburn", "Forest Grove", "Wilsonville", "Newberg", "Roseburg", "Klamath Falls", "Ashland", "St. Helens", "Hermiston", "Coos Bay"],
+            "PA": ["All Cities", "Philadelphia", "Pittsburgh", "Allentown", "Erie", "Reading", "Scranton", "Bethlehem", "Lancaster", "Harrisburg", "York", "Altoona", "Wilkes-Barre", "Chester", "Williamsport", "Easton", "Hazleton", "Johnstown", "Sharon", "Butler", "New Castle", "Hermitage", "Pottsville", "Lebanon", "Meadville", "Oil City", "Bradford", "St. Marys", "DuBois", "Lock Haven", "Sunbury"],
+            "RI": ["All Cities", "Providence", "Warwick", "Cranston", "Pawtucket", "East Providence", "Woonsocket", "Coventry", "Cumberland", "North Providence", "South Kingstown", "Johnston", "North Smithfield", "Lincoln", "Bristol", "Westerly", "Middletown", "Newport", "Smithfield", "Glocester", "Burrillville", "Tiverton", "Little Compton", "Portsmouth", "Jamestown", "Narragansett", "Exeter", "Richmond", "Hopkinton", "Charlestown", "Foster"],
+            "SC": ["All Cities", "Charleston", "Columbia", "North Charleston", "Mount Pleasant", "Rock Hill", "Greenville", "Summerville", "Sumter", "Goose Creek", "Hilton Head Island", "Florence", "Spartanburg", "Myrtle Beach", "Aiken", "Anderson", "Greenwood", "Mauldin", "Simpsonville", "Easley", "Hanahan", "Conway", "Bluffton", "Clemson", "Gaffney", "Irmo", "Fort Mill", "York", "Lancaster", "Camden", "Newberry"],
+            "SD": ["All Cities", "Sioux Falls", "Rapid City", "Aberdeen", "Brookings", "Watertown", "Mitchell", "Yankton", "Pierre", "Huron", "Vermillion", "Spearfish", "Brandon", "Harrisburg", "Tea", "Dell Rapids", "Madison", "Sturgis", "Belle Fourche", "Hot Springs", "Lead", "Deadwood", "Custer", "Mobridge", "Winner", "Chamberlain", "Miller", "Redfield", "Sisseton", "Flandreau", "Parkston"],
+            "TN": ["All Cities", "Nashville", "Memphis", "Knoxville", "Chattanooga", "Clarksville", "Murfreesboro", "Franklin", "Jackson", "Johnson City", "Bartlett", "Hendersonville", "Kingsport", "Collierville", "Cleveland", "Smyrna", "Brentwood", "Germantown", "Lebanon", "Cookeville", "Gallatin", "Maryville", "La Vergne", "Mount Juliet", "Spring Hill", "Columbia", "Sevierville", "Shelbyville", "Tullahoma", "Dyersburg", "Lawrenceburg"],
+            "TX": ["All Cities", "Houston", "San Antonio", "Dallas", "Austin", "Fort Worth", "El Paso", "Arlington", "Corpus Christi", "Plano", "Laredo", "Lubbock", "Garland", "Irving", "Amarillo", "Grand Prairie", "Brownsville", "McKinney", "Frisco", "Pasadena", "Killeen", "McAllen", "Mesquite", "Waco", "Carrollton", "Denton", "Midland", "Abilene", "Beaumont", "Round Rock", "Odessa"],
+            "UT": ["All Cities", "Salt Lake City", "West Valley City", "Provo", "West Jordan", "Orem", "Sandy", "Ogden", "St. George", "Layton", "South Jordan", "Lehi", "Millcreek", "Herriman", "Taylorsville", "Logan", "Murray", "Draper", "Bountiful", "Riverton", "Roy", "Kaysville", "Springville", "Spanish Fork", "Pleasant Grove", "Cedar City", "Tooele", "American Fork", "Eagle Mountain", "Saratoga Springs", "Bluffdale"],
+            "VT": ["All Cities", "Burlington", "South Burlington", "Rutland", "Barre", "Montpelier", "Winooski", "St. Albans", "Newport", "Vergennes", "Middlebury", "Bennington", "Brattleboro", "St. Johnsbury", "Morrisville", "Waterbury", "Richmond", "Williston", "Shelburne", "Hinesburg", "Charlotte", "Colchester", "Essex", "Milton", "Georgia", "Fairfax", "Underhill", "Jericho", "Westford", "Bolton", "Huntington"],
+            "VA": ["All Cities", "Virginia Beach", "Norfolk", "Chesapeake", "Richmond", "Newport News", "Alexandria", "Hampton", "Roanoke", "Portsmouth", "Suffolk", "Lynchburg", "Harrisonburg", "Leesburg", "Charlottesville", "Danville", "Blacksburg", "Manassas", "Manassas Park", "Staunton", "Waynesboro", "Winchester", "Fredericksburg", "Salem", "Poquoson", "Colonial Heights", "Radford", "Martinsville", "Emporia", "Covington", "Buena Vista"],
+            "WA": ["All Cities", "Seattle", "Spokane", "Tacoma", "Vancouver", "Bellevue", "Kent", "Everett", "Renton", "Spokane Valley", "Federal Way", "Yakima", "Kirkland", "Bellingham", "Kennewick", "Auburn", "Pasco", "Marysville", "Lakewood", "Redmond", "Shoreline", "Richland", "Sammamish", "Olympia", "Puyallup", "Lacey", "Edmonds", "Burien", "Bothell", "Issaquah", "Des Moines"],
+            "WV": ["All Cities", "Charleston", "Huntington", "Morgantown", "Parkersburg", "Wheeling", "Weirton", "Fairmont", "Beckley", "Clarksburg", "Martinsburg", "South Charleston", "St. Albans", "Vienna", "Bluefield", "Moundsville", "Dunbar", "Elkins", "Princeton", "Buckhannon", "New Martinsville", "Keyser", "Grafton", "Williamson", "Point Pleasant", "Ronceverte", "Lewisburg", "Weston", "Kingwood", "Spencer", "Ravenswood"],
+            "WI": ["All Cities", "Milwaukee", "Madison", "Green Bay", "Kenosha", "Racine", "Appleton", "Waukesha", "Eau Claire", "Oshkosh", "Janesville", "West Allis", "La Crosse", "Sheboygan", "Wauwatosa", "Fond du Lac", "New Berlin", "Wausau", "Brookfield", "Greenfield", "Beloit", "Franklin", "Oak Creek", "Manitowoc", "West Bend", "Sun Prairie", "Stevens Point", "Neenah", "Caledonia", "Muskego", "De Pere"],
+            "WY": ["All Cities", "Cheyenne", "Casper", "Laramie", "Gillette", "Rock Springs", "Sheridan", "Green River", "Evanston", "Riverton", "Jackson", "Cody", "Rawlins", "Lander", "Torrington", "Powell", "Douglas", "Worland", "Buffalo", "Newcastle", "Wheatland", "Thermopolis", "Kemmerer", "Pinedale", "Sundance", "Basin", "Lusk", "Saratoga", "Guernsey", "Pine Bluffs", "Dubois"]
+        };
+
+        // ============================================
+        // DOM Elements
+        // ============================================
+        const stateSelect = document.getElementById('state');
+        const citySelect = document.getElementById('city');
+        const specialtySelect = document.getElementById('specialty');
+        const leadIntentSelect = document.getElementById('lead-intent');
+        const customKeywordsInput = document.getElementById('custom-keywords');
+        const claimTypeCheckboxes = document.querySelectorAll('input[name="claimType"]');
+        const filterCheckboxes = document.querySelectorAll('input[name="filter"]');
+        const queryPreview = document.getElementById('query-preview');
+        const btnSearch = document.getElementById('btn-search');
+        const btnCopy = document.getElementById('btn-copy');
+        const btnClear = document.getElementById('btn-clear');
+        const historySection = document.getElementById('history-section');
+        const historyChips = document.getElementById('history-chips');
+
+        // Search History - localStorage key
+        const HISTORY_KEY = 'medicalBillingSearchHistory';
+        const MAX_HISTORY = 10;
+
+        // ============================================
+        // Initialize State Dropdown (already has options in HTML)
+        // City dropdown will be populated on state change
+        // ============================================
+
+        // ============================================
+        // State Change Handler - Populate Cities
+        // ============================================
+        function populateCities(stateCode) {
+            citySelect.innerHTML = ''; // Clear existing options
+
+            if (!stateCode || !US_CITIES_BY_STATE[stateCode]) {
+                const placeholderOption = document.createElement('option');
+                placeholderOption.value = '';
+                placeholderOption.textContent = 'Select state first…';
+                placeholderOption.disabled = true;
+                placeholderOption.selected = true;
+                citySelect.appendChild(placeholderOption);
+                citySelect.disabled = true;
+                return;
+            }
+
+            const cities = US_CITIES_BY_STATE[stateCode];
+            cities.forEach((city, index) => {
+                const option = document.createElement('option');
+                option.value = city === 'All Cities' ? '' : city;
+                option.textContent = city;
+                if (index === 0) {
+                    option.selected = true; // Select "All Cities" by default
+                }
+                citySelect.appendChild(option);
+            });
+
+            citySelect.disabled = false;
+        }
+
+        // ============================================
+        // Specialty keyword mappings (specialty -> search variations)
+        // ============================================
+        const SPECIALTY_KEYWORDS = {
+            "Chiropractic": ['"chiropractic"', '"chiropractor"', '"chiro"'],
+            "Physical Therapy": ['"physical therapy"', '"physiotherapy"', '"PT clinic"', '"physical therapist"'],
+            "Orthopedic": ['"orthopedic"', '"orthopaedic"', '"orthopedics"', '"orthopedic surgeon"', '"ortho"'],
+            "Pain Management": ['"pain management"', '"pain clinic"', '"pain medicine"', '"interventional pain"'],
+            "Mental Health": ['"mental health"', '"behavioral health"', '"psychiatry"', '"psychology"', '"therapy"', '"counseling"'],
+            "Urgent Care": ['"urgent care"', '"walk-in clinic"', '"immediate care"', '"urgent care center"'],
+            "Dental": ['"dental"', '"dentist"', '"dentistry"', '"dental practice"', '"oral surgery"', '"orthodontics"'],
+            "General Practice": ['"general practice"', '"family medicine"', '"primary care"', '"internal medicine"', '"family practice"', '"GP"']
+        };
+
+        // ============================================
+        // Build Query String from Form Inputs
+        // ============================================
+        function buildQuery() {
+            const parts = [];
+
+            // 1. Specialty - include variations with OR
+            const specialty = specialtySelect.value;
+            if (specialty && SPECIALTY_KEYWORDS[specialty]) {
+                const keywords = SPECIALTY_KEYWORDS[specialty];
+                parts.push(`(${keywords.join(' OR ')})`);
+            }
+
+            // 2. Lead Intent + Custom Keywords - combine in parentheses with OR
+            const leadIntent = leadIntentSelect.value;
+            const customKeywords = customKeywordsInput.value.trim();
+            const intentAndCustom = [];
+            if (leadIntent) {
+                intentAndCustom.push(leadIntent);
+            }
+            if (customKeywords) {
+                // Wrap custom keywords in parens if they contain OR/AND, otherwise quote
+                const kw = customKeywords.trim();
+                if (/\\b(OR|AND)\\b/i.test(kw) || kw.includes('(') || kw.includes(')')) {
+                    intentAndCustom.push(kw);
+                } else {
+                    intentAndCustom.push(`"${kw}"`);
+                }
+            }
+            if (intentAndCustom.length > 0) {
+                parts.push(`(${intentAndCustom.join(' OR ')})`);
+            }
+
+            // 3. Claim Types - wrapped in parentheses with OR
+            const claimTypes = Array.from(claimTypeCheckboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+            if (claimTypes.length > 0) {
+                if (claimTypes.length === 1) {
+                    parts.push(`"${claimTypes[0]}"`);
+                } else {
+                    parts.push(`(${claimTypes.map(ct => `"${ct}"`).join(' OR ')})`);
+                }
+            }
+
+            // 4. Location: State and City in quotes
+            const state = stateSelect.value;
+            if (state) {
+                parts.push(`"${state}"`);
+            }
+
+            const city = citySelect.value;
+            if (city) {
+                parts.push(`"${city}"`);
+            }
+
+            // 5. Filters - Exclude Job Boards
+            const excludeJobBoards = document.getElementById('filter-jobboards').checked;
+            if (excludeJobBoards) {
+                parts.push('-site:indeed.com -site:linkedin.com -site:glassdoor.com -site:ziprecruiter.com -site:monster.com -site:careerbuilder.com -site:simplyhired.com');
+            }
+
+            // 6. Filters - Exclude Directories
+            const excludeDirectories = document.getElementById('filter-directories').checked;
+            if (excludeDirectories) {
+                parts.push('-site:yelp.com -site:zocdoc.com -site:healthgrades.com -site:vitals.com');
+            }
+
+            return parts.join(' ');
+        }
+
+        // ============================================
+        // Update Query Preview
+        // ============================================
+        function updateQueryPreview() {
+            const query = buildQuery();
+            queryPreview.value = query;
+        }
+
+        // ============================================
+        // Search Google (Web Only) - udm=14 for web-only results
+        // ============================================
+        function searchGoogle() {
+            const query = queryPreview.value.trim(); // Use exact text from preview box
+            if (!query) {
+                alert('Please configure at least one search parameter.');
+                return;
+            }
+            const encodedQuery = encodeURIComponent(query);
+            const url = `https://www.google.com/search?udm=14&q=${encodedQuery}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+
+            // Save to history
+            saveToHistory(query);
+        }
+
+        // ============================================
+        // Search History Functions
+        // ============================================
+        function loadHistory() {
+            try {
+                const stored = localStorage.getItem(HISTORY_KEY);
+                return stored ? JSON.parse(stored) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveToHistory(query) {
+            if (!query.trim()) return;
+            const history = loadHistory();
+            // Remove if already exists (move to top)
+            const filtered = history.filter(q => q !== query);
+            filtered.unshift(query);
+            // Keep only last 10
+            const trimmed = filtered.slice(0, MAX_HISTORY);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+            renderHistory();
+        }
+
+        function removeFromHistory(query) {
+            const history = loadHistory().filter(q => q !== query);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = loadHistory();
+            if (history.length === 0) {
+                historySection.style.display = 'none';
+                return;
+            }
+            historySection.style.display = 'block';
+            historyChips.innerHTML = history.map((q, index) => `
+                <div class="history-chip" tabindex="0" role="button" data-query="${q.replace(/"/g, '"')}" title="${q.replace(/"/g, '"')}">
+                    ${escapeHtml(q).substring(0, 120)}${q.length > 120 ? '…' : ''}
+                    <button class="history-chip-close" data-query="${q.replace(/"/g, '"')}" aria-label="Remove from history">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+            `).join('');
+
+            // Add click listeners for chips
+            historyChips.querySelectorAll('.history-chip').forEach(chip => {
+                // Click on chip (not close button) -> load query
+                chip.addEventListener('click', (e) => {
+                    if (e.target.closest('.history-chip-close')) return;
+                    const query = chip.dataset.query;
+                    queryPreview.value = query;
+                    queryPreview.focus();
+                });
+                chip.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (!e.target.closest('.history-chip-close')) {
+                            const query = chip.dataset.query;
+                            queryPreview.value = query;
+                            queryPreview.focus();
+                        }
+                    }
+                });
+            });
+
+            // Close button listeners
+            historyChips.querySelectorAll('.history-chip-close').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const query = btn.dataset.query;
+                    removeFromHistory(query);
+                });
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============================================
+        // Copy Query to Clipboard
+        // ============================================
+        async function copyQuery() {
+            const query = queryPreview.value.trim();
+            if (!query) {
+                alert('No query to copy. Please build a query first.');
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(query);
+                // Visual feedback
+                const originalText = btnCopy.innerHTML;
+                btnCopy.innerHTML = `
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Copied!
+                `;
+                btnCopy.style.backgroundColor = 'var(--color-success)';
+                btnCopy.style.color = 'white';
+                btnCopy.style.borderColor = 'var(--color-success)';
+                setTimeout(() => {
+                    btnCopy.innerHTML = originalText;
+                    btnCopy.style.backgroundColor = '';
+                    btnCopy.style.color = '';
+                    btnCopy.style.borderColor = '';
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy. Please try manually selecting and copying the query.');
+            }
+        }
+
+        // ============================================
+        // Clear Form
+        // ============================================
+        function clearForm() {
+            specialtySelect.value = '';
+            leadIntentSelect.selectedIndex = 0; // Reset to first option (New Practice)
+            customKeywordsInput.value = '';
+            claimTypeCheckboxes.forEach(cb => cb.checked = false);
+            stateSelect.value = '';
+            citySelect.innerHTML = '<option value="">Select state first…</option>';
+            citySelect.disabled = true;
+            filterCheckboxes.forEach(cb => cb.checked = false);
+            updateQueryPreview();
+        }
+
+        // ============================================
+        // Event Listeners
+        // ============================================
+        stateSelect.addEventListener('change', (e) => {
+            populateCities(e.target.value);
+            updateQueryPreview();
+        });
+
+        // All form inputs that affect the query
+        [specialtySelect, leadIntentSelect, customKeywordsInput, ...claimTypeCheckboxes, ...filterCheckboxes, citySelect].forEach(el => {
+            el.addEventListener('input', updateQueryPreview);
+            el.addEventListener('change', updateQueryPreview);
+        });
+
+        btnSearch.addEventListener('click', searchGoogle);
+        btnCopy.addEventListener('click', copyQuery);
+        btnClear.addEventListener('click', clearForm);
+
+        // Initial query preview update
+        updateQueryPreview();
+        // Load and render search history on page load
+        renderHistory();
+    </script>
+</body>
+</html>
